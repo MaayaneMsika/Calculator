@@ -1,3 +1,4 @@
+import math
 from asyncio.windows_events import NULL
 
 kdimuiot = {"+":1,
@@ -10,17 +11,20 @@ kdimuiot = {"+":1,
             "&":5,
             "@":5,
             "~":6,
-            "!":6, }
+            "!":6,
+            "(":7,
+            ")":7, }
 
+binary = ["+", "-", "*", "/", "^", "%", "$", "&", "@"]
+left_unari = ["~"]
+right_unari = ["!"]
 
-class Left_Unary: #import Unary
+class Left_Unary:
     def __init__(self, op, left, right):
-        #super op
         self.left = left
 
 class Right_Unary:
     def __init__(self, right):
-        #super op
         self.right = right
 
 
@@ -51,45 +55,115 @@ class Stack:
     def is_empty(self):
         return self.items == []
 
+    def __str__(self):
+        return str(self.items)
+
 
 
 def postfix(bitui):
-    prefix_str = NULL
-    stack1 = Stack()
+    #postfix_str = NULL
+    stack1_bitui = Stack()
     stack2 = Stack()
 
-
+    num = ""
     for item in bitui:
-        if int(item) >=0 or int(item) <=9:
-            stack1.push(int(item))
+        if item == "(":
+            stack1_bitui.push(item)
         else:
-            if stack2.is_empty():
-                stack2.push(item)
+            if item.isdigit() or item == ".":
+                num += item
             else:
-                if kdimuiot[item]>stack2.top():
+                if num != "":
+                    stack1_bitui.push(num)
+                    num = ""
+                if stack2.is_empty():
                     stack2.push(item)
                 else:
-                    stack1.push(stack2.pop())
-                    stack2.push(item)
+                    if kdimuiot[item] > kdimuiot[stack2.top()]:
+                        if item == ")":
+                            stack2.push(item)
+                            while stack1_bitui.top() != "(":
+                                stack2.push(stack1_bitui.pop())
+                            stack1_bitui.pop()
+                            while stack2.top() != ")":
+                                stack1_bitui.push((stack2.top()))
+                            stack2.pop()
+                            stack1_bitui.push(stack2.pop())
+                        else:
+                            stack2.push(item)
 
+                    else:
+                        stack1_bitui.push(stack2.pop())
+                        stack2.push(item)
 
-
-
+    if num != "":
+        stack2.push(num)
     while not stack2.is_empty():
-        stack1.push(stack2.pop())
+        stack1_bitui.push(stack2.pop())
 
-    postfix_str  =NULL
-    while not stack1.is_empty():
-        postfix_str += stack1.pop()
+   # postfix_str  =NULL
+    #while not stack1_bitui.is_empty():
+       # postfix_str += stack1_bitui.pop()
 
-    return stack1#postfix_str
+    return stack1_bitui #postfix_str
 
 
-def hishuv(stack1):
+def hishuv(stack1_bitui):
     stack2 = Stack()
 
-    while not stack1.is_empty():
-        if stack1.top
+    while not stack1_bitui.is_empty():
+        if stack2.is_empty():
+            stack2.push(stack1_bitui.pop())
+        else:
+            if stack1_bitui.top().isdigit():
+                if stack2.top().isdigit():
+                    result = calculate_binary_operation(stack1_bitui.pop(), stack2.pop(), stack2.pop())
+                    stack1_bitui.push(result)
+                else:
+                    stack2.push(stack1_bitui.pop())
+            else:
+                if stack1_bitui.top() in left_unari or stack1_bitui.top() in right_unari:
+                    result = calculate_unary_operation(stack1_bitui.pop(), stack2.pop())
+                    stack1_bitui.push(result)
+                else:
+                    stack2.push(stack1_bitui.pop())
 
+
+
+def calculate_binary_operation(left, right, op):
+    left = int(left)
+    right = int(right)
+
+    if op == "+":
+        return left + right
+    elif op == "-":
+        return left - right
+    elif op == "*":
+        return left * right
+    elif op == "/":
+        return left / right
+    elif op == "^":
+        return left ** right
+    elif op == "%":
+        return left % right
+    elif op == "&":
+        return max(left, right)
+    elif op == "@":
+        return min(left, right)
+
+
+def calculate_unary_operation( num, op):
+    num = int(num)
+
+    if op == "~":
+        return -1 * num
+    elif op == "!":
+        return math.factorial(num)
+
+
+
+trystack = Stack()
+trystack = postfix("23+67*3!")
+print(trystack)
 
 

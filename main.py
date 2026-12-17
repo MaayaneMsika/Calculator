@@ -1,6 +1,7 @@
 import math
 from asyncio.windows_events import NULL
 
+
 kdimuiot = {"+":1,
             "-":1,
             "*":2,
@@ -61,72 +62,85 @@ class Stack:
 
 
 def postfix(bitui):
-    #postfix_str = NULL
-    stack1_bitui = Stack()
-    stack2 = Stack()
+    stack1_bitui = Stack()  # מחסנית הפלט
+    stack2 = Stack()        # מחסנית האופרטורים
 
     num = ""
-    for item in bitui:
-        if item == "(":
-            stack1_bitui.push(item)
-        else:
-            if item.isdigit() or item == ".":
-                num += item
-            else:
-                if num != "":
-                    stack1_bitui.push(num)
-                    num = ""
-                if stack2.is_empty():
-                    stack2.push(item)
-                else:
-                    if kdimuiot[item] > kdimuiot[stack2.top()]:
-                        if item == ")":
-                            stack2.push(item)
-                            while stack1_bitui.top() != "(":
-                                stack2.push(stack1_bitui.pop())
-                            stack1_bitui.pop()
-                            while stack2.top() != ")":
-                                stack1_bitui.push((stack2.top()))
-                            stack2.pop()
-                            stack1_bitui.push(stack2.pop())
-                        else:
-                            stack2.push(item)
 
-                    else:
-                        stack1_bitui.push(stack2.pop())
-                        stack2.push(item)
+    for item in bitui:
+
+        if item.isdigit() or item == ".":
+            num += item
+
+        else:
+            if num != "":
+                stack1_bitui.push(num)
+                num = ""
+
+            if item == " ":
+                continue
+            if item == "(":
+                stack2.push(item)
+
+            elif item == ")":
+                while not stack2.is_empty() and stack2.top() != "(":
+                    stack1_bitui.push(stack2.pop())
+
+                if stack2.is_empty():
+                    raise ValueError("Mismatched parentheses")
+
+                stack2.pop()  # הוצאת הסוגר הפותח
+
+            else:
+                while (not stack2.is_empty()
+                       and stack2.top() != "("
+                       and kdimuiot[stack2.top()] >= kdimuiot[item]):
+
+                    stack1_bitui.push(stack2.pop())
+
+                stack2.push(item)
 
     if num != "":
-        stack2.push(num)
+        stack1_bitui.push(num)
+
     while not stack2.is_empty():
+        if stack2.top() == "(":
+            raise ValueError("Mismatched parentheses")
+
         stack1_bitui.push(stack2.pop())
 
-   # postfix_str  =NULL
-    #while not stack1_bitui.is_empty():
-       # postfix_str += stack1_bitui.pop()
+    return stack1_bitui
 
-    return stack1_bitui #postfix_str
+def is_number(item):
+    try:
+        float(item)
+        return True
+    except (ValueError, TypeError):
+        return False
+
 
 
 def hishuv(stack1_bitui):
     stack2 = Stack()
 
     while not stack1_bitui.is_empty():
-        if stack2.is_empty():
-            stack2.push(stack1_bitui.pop())
-        else:
-            if stack1_bitui.top().isdigit():
-                if stack2.top().isdigit():
-                    result = calculate_binary_operation(stack1_bitui.pop(), stack2.pop(), stack2.pop())
-                    stack1_bitui.push(result)
-                else:
+
+            if is_number(stack1_bitui.top()):
+                if stack2.is_empty():
                     stack2.push(stack1_bitui.pop())
+                else:
+                    if is_number(stack2.top()):
+                        result = calculate_binary_operation(stack1_bitui.pop(), stack2.pop(), stack2.pop())
+                        stack1_bitui.push(result)
+                    else:
+                        stack2.push(stack1_bitui.pop())
             else:
                 if stack1_bitui.top() in left_unari or stack1_bitui.top() in right_unari:
-                    result = calculate_unary_operation(stack1_bitui.pop(), stack2.pop())
+                    result = calculate_unary_operation(stack1_bitui.pop(), stack1_bitui.pop())
                     stack1_bitui.push(result)
                 else:
                     stack2.push(stack1_bitui.pop())
+    return stack2
 
 
 
@@ -152,7 +166,7 @@ def calculate_binary_operation(left, right, op):
         return min(left, right)
 
 
-def calculate_unary_operation( num, op):
+def calculate_unary_operation(op, num):
     num = int(num)
 
     if op == "~":
@@ -163,7 +177,10 @@ def calculate_unary_operation( num, op):
 
 
 trystack = Stack()
-trystack = postfix("23+67*3!")
+trystack = postfix("23+4*2!--1")
 print(trystack)
+print(hishuv(trystack))
+
+
 
 

@@ -1,24 +1,9 @@
 import math
+from stack import Stack
+from  hagdarot import kdimuiot, left_unari, right_unari
+from helping_func import is_unary_minus, hisour_minus, is_number, is_hisour_mius, signed_minus,is_signed_minus, calculate_unary_operation, calculate_binary_operation
+
 from asyncio.windows_events import NULL
-
-
-kdimuiot = {"+":1,
-            "-":1,
-            "*":2,
-            "/":2,
-            "^":3,
-            "%":4,
-            "$":5,
-            "&":5,
-            "@":5,
-            "~":6,
-            "!":6,
-            "(":7,
-            ")":7, }
-
-binary = ["+", "-", "*", "/", "^", "%", "$", "&", "@"]
-left_unari = ["~"]
-right_unari = ["!"]
 
 class Left_Unary:
     def __init__(self, op, left, right):
@@ -37,68 +22,82 @@ class Binary:
         self.right = right
 
 
-class Stack:
-    def __init__(self):
-        self.items = []
-
-    def push(self, item):
-        self.items.append(item)
-
-    def pop(self):
-        return self.items.pop()
-
-    def top(self):
-        return self.items[-1]
-
-    def size(self):
-        return len(self.items)
-
-    def is_empty(self):
-        return self.items == []
-
-    def __str__(self):
-        return str(self.items)
-
 
 
 def postfix(bitui):
     stack1_bitui = Stack()  # מחסנית הפלט
     stack2 = Stack()        # מחסנית האופרטורים
-
+    minus_flag = False
+    minus_unary_flag = False
     num = ""
 
     for item in bitui:
-
         if item.isdigit() or item == ".":
             num += item
-
         else:
-            if num != "":
-                stack1_bitui.push(num)
-                num = ""
+            if item == "-":
+                if minus_flag:
+                    if is_hisour_mius(stack2):  # אם יש כבר מינוס לפני או +
+                        hisour_minus(stack2)
+                        minus_flag = False
 
-            if item == " ":
-                continue
-            if item == "(":
-                stack2.push(item)
+                    elif is_signed_minus(stack1_bitui): #אם יש מספר או שהמחסנית ריקה
+                        minusnum = str(signed_minus(stack1_bitui))
+                        stack1_bitui.pop()
+                        stack1_bitui.push(minusnum)
 
-            elif item == ")":
-                while not stack2.is_empty() and stack2.top() != "(":
-                    stack1_bitui.push(stack2.pop())
-
-                if stack2.is_empty():
-                    raise ValueError("Mismatched parentheses")
-
-                stack2.pop()  # הוצאת הסוגר הפותח
-
+                else:
+                    minus_flag = True
             else:
-                while (not stack2.is_empty()
-                       and stack2.top() != "("
-                       and kdimuiot[stack2.top()] >= kdimuiot[item]):
+                if num != "":
+                    if minus_flag:
+                        num = "-" + num
+                        minus_flag = False
 
-                    stack1_bitui.push(stack2.pop())
+                    stack1_bitui.push(num)
+                    num = ""
 
-                stack2.push(item)
+                if item == " ":
+                    continue
+
+                if item == "(":
+                    if minus_flag:
+                        #לבדוק אם הוא אונרי קודם?
+                        minus_unary_flag = True
+                        minus_flag = False
+
+                    stack2.push(item) #מכניסה את האופרטור למחסנית
+
+
+
+                elif item == ")":
+                    while not stack2.is_empty() and stack2.top() != "(":
+                        stack1_bitui.push(stack2.pop())
+
+                    if stack2.is_empty():
+                        raise ValueError("Mismatched parentheses")
+
+
+                    stack2.pop()  # הוצאת הסוגר הפותח
+
+                    if minus_unary_flag:
+                        stack1_bitui.push("-u")
+                        minus_unary_flag = False
+
+
+                else:
+
+                    if minus_flag:
+                        stack2.push("-")
+
+                        minus_flag = False
+
+                    operat = item
+
+                    while (not stack2.is_empty() and stack2.top() != "(" and kdimuiot[stack2.top()] >= kdimuiot[operat]):
+                        stack1_bitui.push(stack2.pop())
+
+                    stack2.push(operat)
 
     if num != "":
         stack1_bitui.push(num)
@@ -111,20 +110,11 @@ def postfix(bitui):
 
     return stack1_bitui
 
-def is_number(item):
-    try:
-        float(item)
-        return True
-    except (ValueError, TypeError):
-        return False
-
-
 
 def hishuv(stack1_bitui):
     stack2 = Stack()
 
     while not stack1_bitui.is_empty():
-
             if is_number(stack1_bitui.top()):
                 if stack2.is_empty():
                     stack2.push(stack1_bitui.pop())
@@ -136,48 +126,27 @@ def hishuv(stack1_bitui):
                         stack2.push(stack1_bitui.pop())
             else:
                 if stack1_bitui.top() in left_unari or stack1_bitui.top() in right_unari:
-                    result = calculate_unary_operation(stack1_bitui.pop(), stack1_bitui.pop())
-                    stack1_bitui.push(result)
+                    u_op = stack1_bitui.pop()
+                    if stack1_bitui.top() in kdimuiot:
+                        b_op = stack1_bitui.pop()
+                        right = stack1_bitui.pop()
+                        left = stack1_bitui.pop()
+                        result = calculate_unary_operation(u_op, calculate_binary_operation(left, right, b_op))
+                    else:
+                        result = calculate_unary_operation(u_op, stack1_bitui.pop())
+                    print(result)
+                    stack2.push(result)
+
                 else:
                     stack2.push(stack1_bitui.pop())
+
     return stack2
 
 
 
-def calculate_binary_operation(left, right, op):
-    left = int(left)
-    right = int(right)
-
-    if op == "+":
-        return left + right
-    elif op == "-":
-        return left - right
-    elif op == "*":
-        return left * right
-    elif op == "/":
-        return left / right
-    elif op == "^":
-        return left ** right
-    elif op == "%":
-        return left % right
-    elif op == "&":
-        return max(left, right)
-    elif op == "@":
-        return min(left, right)
-
-
-def calculate_unary_operation(op, num):
-    num = int(num)
-
-    if op == "~":
-        return -1 * num
-    elif op == "!":
-        return math.factorial(num)
-
-
 
 trystack = Stack()
-trystack = postfix("23+4*2!--1")
+trystack = postfix("-4*-(2+8)+9+~2")
 print(trystack)
 print(hishuv(trystack))
 

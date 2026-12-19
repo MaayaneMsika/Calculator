@@ -81,7 +81,7 @@ def calculate_binary_operation(left, right, op):
 
 
 def calculate_unary_operation(op, num):
-    num = int(num)
+    num = float(num)
 
     if op == "~":
         return -1 * num
@@ -104,3 +104,27 @@ def classify_minus(previous_token, at_expression_start):
 
     else:
         return "-"
+
+
+def tokenize(bitui):
+    tokens = []
+    num = ""
+
+    for item in bitui:
+        if item.isdigit() or item == ".":
+            num += item
+
+        else:
+            if num != "":
+                tokens.append(num)
+                num = ""
+
+            if item == " " or item == "\t":
+                continue
+
+            tokens.append(item)
+
+    if num != "":
+        tokens.append(num)
+
+    return tokens

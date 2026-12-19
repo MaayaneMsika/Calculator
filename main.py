@@ -1,106 +1,103 @@
 import math
 from stack import Stack
-from  hagdarot import kdimuiot, left_unari, right_unari
-from helping_func import is_unary_minus, hisour_minus, is_number, is_hisour_mius, signed_minus,is_signed_minus, calculate_unary_operation, calculate_binary_operation
-
-from asyncio.windows_events import NULL
-
-class Left_Unary:
-    def __init__(self, op, left, right):
-        self.left = left
-
-class Right_Unary:
-    def __init__(self, right):
-        self.right = right
-
-
-
-class Binary:
-    def __init__(self, op, left, right):
-        self.op = op
-        self.left = left
-        self.right = right
-
-
+from  hagdarot import kdimuiot, left_unari, right_unari, binary
+from helping_func import is_unary_minus, hisour_minus, is_number, is_hisour_mius, signed_minus,is_signed_minus, calculate_unary_operation, calculate_binary_operation,tokenize
 
 
 def postfix(bitui):
     stack1_bitui = Stack()  # מחסנית הפלט
     stack2 = Stack()        # מחסנית האופרטורים
-    minus_flag = False
-    minus_unary_flag = False
-    num = ""
 
-    for item in bitui:
-        if item.isdigit() or item == ".":
-            num += item
-        else:
-            if item == "-":
-                if minus_flag:
-                    if is_hisour_mius(stack2):  # אם יש כבר מינוס לפני או +
-                        hisour_minus(stack2)
-                        minus_flag = False
+    tokens = tokenize(bitui)
 
-                    elif is_signed_minus(stack1_bitui): #אם יש מספר או שהמחסנית ריקה
-                        minusnum = str(signed_minus(stack1_bitui))
-                        stack1_bitui.pop()
-                        stack1_bitui.push(minusnum)
+    expect_operand = True
+    previous_token = None
+    signed_minus_flag = False
 
-                else:
-                    minus_flag = True
+    for i, item in enumerate(tokens):
+
+        # מספר
+        if is_number(item):
+            if signed_minus_flag:
+                item = "-" + item
+                signed_minus_flag = False
+
+            stack1_bitui.push(item)
+            expect_operand = False
+
+        # מינוס
+        elif item == "-":
+
+            if not expect_operand:
+                # מינוס בינארי
+                operat = "-"
+
+                while (not stack2.is_empty()
+                       and stack2.top() != "("
+                       and kdimuiot[stack2.top()] >= kdimuiot[operat]):
+                    stack1_bitui.push(stack2.pop())
+
+                stack2.push(operat)
+                expect_operand = True
+
             else:
-                if num != "":
-                    if minus_flag:
-                        num = "-" + num
-                        minus_flag = False
+                if (previous_token is None
+                        or previous_token == "("
+                        or previous_token == "-"):
+                    stack2.push("-u")
 
-                    stack1_bitui.push(num)
-                    num = ""
-
-                if item == " ":
-                    continue
-
-                if item == "(":
-                    if minus_flag:
-                        #לבדוק אם הוא אונרי קודם?
-                        minus_unary_flag = True
-                        minus_flag = False
-
-                    stack2.push(item) #מכניסה את האופרטור למחסנית
-
-
-
-                elif item == ")":
-                    while not stack2.is_empty() and stack2.top() != "(":
-                        stack1_bitui.push(stack2.pop())
-
-                    if stack2.is_empty():
-                        raise ValueError("Mismatched parentheses")
-
-
-                    stack2.pop()  # הוצאת הסוגר הפותח
-
-                    if minus_unary_flag:
-                        stack1_bitui.push("-u")
-                        minus_unary_flag = False
-
+                elif i + 1 < len(tokens) and tokens[i + 1] == "(":
+                    stack2.push("-u")
 
                 else:
+                    signed_minus_flag = True
 
-                    if minus_flag:
-                        stack2.push("-")
+        # סוגר פותח
+        elif item == "(":
+            stack2.push(item)
+            expect_operand = True
 
-                        minus_flag = False
+        # סוגר סוגר
+        elif item == ")":
+            while not stack2.is_empty() and stack2.top() != "(":
+                stack1_bitui.push(stack2.pop())
 
-                    operat = item
+            if stack2.is_empty():
+                raise ValueError("Mismatched parentheses")
 
-                    while (not stack2.is_empty() and stack2.top() != "(" and kdimuiot[stack2.top()] >= kdimuiot[operat]):
-                        stack1_bitui.push(stack2.pop())
+            stack2.pop()
 
-                    stack2.push(operat)
+            if not stack2.is_empty() and stack2.top() == "-u":
+                stack1_bitui.push(stack2.pop())
 
-    if num != "":
-        stack1_bitui.push(num)
+            expect_operand = False
+
+        # שאר האופרטורים
+        elif item in binary:
+            if expect_operand:
+                raise ValueError("Invalid expression")
+
+            operat = item
+
+            while (not stack2.is_empty()
+                   and stack2.top() != "("
+                   and not (stack2.top() == "-u" and operat == "^")
+                   and kdimuiot[stack2.top()] >= kdimuiot[operat]):
+                stack1_bitui.push(stack2.pop())
+
+            stack2.push(operat)
+            expect_operand = True
+
+        else:
+            raise ValueError("Invalid token")
+
+        previous_token = item
+
+    if signed_minus_flag:
+        raise ValueError("Missing number after minus")
+
+    if expect_operand and tokens:
+        raise ValueError("Invalid expression")
 
     while not stack2.is_empty():
         if stack2.top() == "(":
@@ -111,42 +108,41 @@ def postfix(bitui):
     return stack1_bitui
 
 
+
 def hishuv(stack1_bitui):
     stack2 = Stack()
-
+    stack_temp = Stack()
     while not stack1_bitui.is_empty():
-            if is_number(stack1_bitui.top()):
-                if stack2.is_empty():
-                    stack2.push(stack1_bitui.pop())
-                else:
-                    if is_number(stack2.top()):
-                        result = calculate_binary_operation(stack1_bitui.pop(), stack2.pop(), stack2.pop())
-                        stack1_bitui.push(result)
-                    else:
-                        stack2.push(stack1_bitui.pop())
-            else:
-                if stack1_bitui.top() in left_unari or stack1_bitui.top() in right_unari:
-                    u_op = stack1_bitui.pop()
-                    if stack1_bitui.top() in kdimuiot:
-                        b_op = stack1_bitui.pop()
-                        right = stack1_bitui.pop()
-                        left = stack1_bitui.pop()
-                        result = calculate_unary_operation(u_op, calculate_binary_operation(left, right, b_op))
-                    else:
-                        result = calculate_unary_operation(u_op, stack1_bitui.pop())
-                    print(result)
-                    stack2.push(result)
+        if is_number(stack1_bitui.top()):
 
+            if stack2.is_empty():
+                stack2.push(stack1_bitui.pop())
+            else:
+                if is_number(stack2.top()):
+                    result = calculate_binary_operation(stack1_bitui.pop(), stack2.pop(), stack2.pop())
+                    stack1_bitui.push(result)
+
+                elif stack2.top() in left_unari or stack2.top() in right_unari:
+                    result = calculate_unary_operation(stack2.pop(), stack1_bitui.pop())
+                    stack1_bitui.push(result)
                 else:
                     stack2.push(stack1_bitui.pop())
+        else:
+            stack2.push(stack1_bitui.pop())
 
     return stack2
 
 
 
 
-trystack = Stack()
-trystack = postfix("-4*-(2+8)+9+~2")
+#trystack = Stack()
+#trystack = postfix("-4*-(2+8)+9+~2")
+#print(trystack)
+#print(hishuv(trystack))
+
+
+
+trystack = postfix("--2^2")
 print(trystack)
 print(hishuv(trystack))
 

@@ -2,26 +2,6 @@
 from stack import Stack
 from hagdarot import kdimuiot, binary, left_unari, right_unari
 
-def is_hisour_mius(stack_bitui):
-
-    if stack_bitui.top() == '-' or stack_bitui.top() == '+':
-        return True
-    return False
-
-def hisour_minus(stack_bitui):
-    if stack_bitui.top() == '-':
-        stack_bitui.pop()
-        stack_bitui.push('+')
-    else:
-        stack_bitui.pop()
-        stack_bitui.push('-')
-
-def is_unary_minus(minus, stack_bitui):
-    if stack_bitui.is_empty():
-        return True
-    if stack_bitui.top()  == "(":
-        return True
-    return False
 
 #def unary_minus():
 
@@ -62,6 +42,8 @@ def calculate_binary_operation(left, right, op):
     elif op == "*":
         return left * right
     elif op == "/":
+        if right == 0:
+            raise ValueError("Cannot divide by 0")
         return left / right
     elif op == "^":
         result = pow(left, right)
@@ -93,6 +75,9 @@ def calculate_unary_operation( num, op):
     elif op == "-u":
         return -num
 
+    elif op == "-s":
+        return -num
+
 def factorial(num):
     num = float(num)
 
@@ -107,33 +92,6 @@ def factorial(num):
 
     return result
 
-#def signed_minus():
-
-#def unary_minus():
-
-def classify_minus(previous_token, at_expression_start, minus_count):
-    if at_expression_start:
-        return "-u"
-
-    elif previous_token in binary:
-        return "-s" if minus_count % 2 != 0 else None
-
-    else:
-        return "-"
-
-def count_consecutive_minuses(tokens, index):
-    count = 0
-
-    while index < len(tokens) and tokens[index] == "-":
-        count += 1
-        index += 1
-
-    return count
-
-def get_minus_sign(count):
-    if count % 2 == 0:
-        return 1
-    return -1
 
 def tokenize(bitui):
     tokens = []
@@ -181,9 +139,7 @@ def handle_unary_operator(item, stack2, expect_operand, stack1_bitui):
         if expect_operand:
             raise ValueError("Invalid expression")
 
-        while (not stack2.is_empty()
-               and stack2.top() in left_unari
-               and kdimuiot[stack2.top()] >= kdimuiot[item]):
+        while (not stack2.is_empty() and stack2.top() in left_unari+right_unari and kdimuiot[stack2.top()] >= kdimuiot[item]):
             stack1_bitui.push(stack2.pop())
         stack2.push(item)
         return False

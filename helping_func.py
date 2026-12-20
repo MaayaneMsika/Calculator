@@ -2,27 +2,6 @@
 from stack import Stack
 from hagdarot import kdimuiot, binary, left_unari, right_unari
 
-
-#def unary_minus():
-
-def is_signed_minus(stack_bitui):
-    if stack_bitui.is_empty():
-        return True
-    elif stack_bitui.top() in binary:
-        return True
-
-    elif is_number(stack_bitui.top()):
-        return True
-
-
-    return False
-
-def signed_minus(stack_bitui):
-    num = float(stack_bitui.top())*-1
-    return num
-
-
-
 def is_number(item):
     try:
         num = float(item)
@@ -58,6 +37,8 @@ def calculate_binary_operation(left, right, op):
         return left if left<right else right
     elif op == "@":
         return average(left, right)
+    else:
+        raise ValueError("Invalid binary operator")
 
 def average(left, right):
     return (left + right)/2
@@ -77,6 +58,9 @@ def calculate_unary_operation( num, op):
 
     elif op == "-s":
         return -num
+
+    else:
+        raise ValueError("Invalid unary operator")
 
 def factorial(num):
     num = float(num)
@@ -106,7 +90,7 @@ def tokenize(bitui):
                 tokens.append(num)
                 num = ""
 
-            if item == " " or item == "\t":
+            if item.isspace():
                 continue
 
             tokens.append(item)
@@ -144,3 +128,55 @@ def handle_unary_operator(item, stack2, expect_operand, stack1_bitui):
         stack2.push(item)
         return False
 
+
+def normalize_minus(tokens):
+    new_tokens = []
+    expect_operand = True
+    tilde_waiting_for_operand = False
+
+    for item in tokens:
+
+        if item == "-":
+
+            if not expect_operand:
+                new_tokens.append("-")
+                expect_operand = True
+
+            else:
+                previous_token = new_tokens[-1] if new_tokens else None
+
+                if previous_token is None or previous_token == "(" or previous_token == "-u":
+                    new_tokens.append("-u")
+
+                elif previous_token in binary or previous_token == "-s" or previous_token == "~":
+                    new_tokens.append("-s")
+
+                else:
+                    raise ValueError("Invalid expression")
+
+        else:
+            if item == "~":
+                if tilde_waiting_for_operand:
+                    raise ValueError("Invalid expression")
+
+                if new_tokens and new_tokens[-1] == "-u":
+                    raise ValueError("Invalid expression")
+
+                tilde_waiting_for_operand = True
+
+            elif is_number(item):
+                tilde_waiting_for_operand = False
+
+            elif item == "(":
+                if tilde_waiting_for_operand:
+                    tilde_waiting_for_operand = False
+
+            new_tokens.append(item)
+
+            if is_number(item) or item == ")" or item in right_unari:
+                expect_operand = False
+
+            elif item in binary or item == "(" or item in left_unari:
+                expect_operand = True
+
+    return new_tokens

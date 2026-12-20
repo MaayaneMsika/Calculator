@@ -1,5 +1,5 @@
 from main import hishuv, postfix
-from helping_func import  tokenize
+from helping_func import tokenize, normalize_minus
 tests = {
     # בדיקות בסיסיות
     "2+3": 5,
@@ -401,3 +401,37 @@ for expression in invalid_input_tests:
         passed += 1
 
 print(f"\nPassed: {passed}/{len(invalid_input_tests)}")
+
+tests = [
+    ("~3", True),
+    ("~-3", True),
+    ("-~3", False),
+]
+
+for expression, should_work in tests:
+    try:
+        result = hishuv(postfix(expression))
+
+        if should_work:
+            print(f"PASS: {expression} -> {result}")
+        else:
+            print(f"FAIL: {expression} should be invalid, but got {result}")
+
+    except ValueError as e:
+        if not should_work:
+            print(f"PASS: {expression} -> {e}")
+        else:
+            print(f"FAIL: {expression} -> {e}")
+
+
+expressions = [
+    "-3",
+    "2-3",
+    "2+-3",
+    "2+--3",
+    "2*-(3+4)",
+    "2--(3+4)"
+]
+
+for expression in expressions:
+    print(expression, "->", normalize_minus(tokenize(expression)))

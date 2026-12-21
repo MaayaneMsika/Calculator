@@ -1,9 +1,12 @@
 import pytest
 from main import postfix, hishuv
 
+#PYTEST
 
+#ביטויים פשוטים ובדיקת מינוסים
 @pytest.mark.parametrize("expression, expected", [
     ("2+3", 5),
+    ("2.5-4.5", -2),
     ("2+3*4", 14),
     ("(2+3)*4", 20),
     ("2^3", 8),
@@ -21,6 +24,8 @@ from main import postfix, hishuv
     ("-2^2", -4),
     ("(-2)^2", 4),
 ])
+
+#ביטויים לא תקינים
 def test_valid_expressions(expression, expected):
     result = hishuv(postfix(expression)).top()
     assert result == expected
@@ -46,6 +51,8 @@ def test_valid_expressions(expression, expected):
     "!5",
     "2..5",
 ])
+
+#מקרי קצה וביטויים לא עובדים
 def test_invalid_expressions(expression):
     with pytest.raises(ValueError):
         postfix(expression)
@@ -55,7 +62,12 @@ def test_invalid_expressions(expression):
     "(-3)!",
     "(-1)^0.5",
     "0^-1",
+    "--~--3",
+    "3-{-3}",
+    "4+[5]"
 ])
+
+#ביטויים מורבים
 def test_calculation_errors(expression):
     with pytest.raises(ValueError):
         hishuv(postfix(expression))
@@ -63,6 +75,24 @@ def test_calculation_errors(expression):
 @pytest.mark.parametrize("expression, expected", [
     ("2+--(3+4)*2^2-6/3", 28),
     ("((2+3)*4)-(6/2)+5^2", 42),
+    ("10+2*(3+4)-(8%3)^2", 20),
+    ("2+(-2)^2*(3+1)", 18),
+    ("(12-4)*3+18/3-2^3", 22),
+    ("5*(2+3)^2-4!",101),
+    ("~(2+3)*4+3!", -14),
+    ("(2+3)*(4+5)-6^2", 9),
+    ("3*(4+5)-2*(6-1)+7", 24),
+    ("((8+2)*3-(4^2))+5!/10", 26),
+    ("((15-3)*2+8)/4+3^2", 17),
+    ("4*(6+2)-3!+10/2", 31),
+    ("(20-5)*2-(3^2+4!)/2", 13.5),
+    ("2*(3+4)^2-5!*2+100", -42),
+    ("((9+3)*2-5)*3+4^2", 73),
+    ("50/(2+3)+4*(6-2)-3!", 20),
+    ("~(3+4)*2+5!*2-10", 216),
+    ("3*(2+5)^2-(4!+6)/2", 132),
+    ("((18/3)+4)^2-5*(3+2)", 75),
+    ("2+3*4^2-5!/(2+3)", 26)
 ])
 def test_long_expressions(expression, expected):
     result = hishuv(postfix(expression)).top()

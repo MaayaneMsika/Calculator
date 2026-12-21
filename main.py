@@ -3,7 +3,7 @@ from stack import Stack
 from  hagdarot import kdimuiot, left_unari, right_unari, binary
 from helping_func import is_number, calculate_unary_operation, calculate_binary_operation,tokenize, handle_unary_operator, is_unary_operator, normalize_minus
 
-
+#פונקצת המרת ביטוי לביטוי סופי
 def postfix(bitui):
     stack1_bitui = Stack()  # מחסנית הפלט
     stack2 = Stack()        # מחסנית האופרטורים
@@ -29,11 +29,7 @@ def postfix(bitui):
 
             operat = "-"
 
-            while (
-                not stack2.is_empty()
-                and stack2.top() != "("
-                and kdimuiot[stack2.top()] >= kdimuiot[operat]
-            ):
+            while (not stack2.is_empty() and stack2.top() != "(" and kdimuiot[stack2.top()] >= kdimuiot[operat]):
                 stack1_bitui.push(stack2.pop())
 
             stack2.push(operat)
@@ -60,9 +56,7 @@ def postfix(bitui):
 
             stack2.pop()
 
-            if not stack2.is_empty() and (
-                stack2.top() == "-u" or stack2.top() == "-s"
-            ):
+            if not stack2.is_empty() and (stack2.top() == "-u" or stack2.top() == "-s"):
                 stack1_bitui.push(stack2.pop())
 
             expect_operand = False
@@ -77,9 +71,7 @@ def postfix(bitui):
 
         # אופרטורים אונריים
         elif is_unary_operator(item):
-            expect_operand = handle_unary_operator(
-                item, stack2, expect_operand, stack1_bitui
-            )
+            expect_operand = handle_unary_operator(item, stack2, expect_operand, stack1_bitui)
 
         # שאר האופרטורים
         elif item in binary:
@@ -88,11 +80,7 @@ def postfix(bitui):
 
             operat = item
 
-            while (
-                not stack2.is_empty()
-                and stack2.top() != "("
-                and kdimuiot[stack2.top()] >= kdimuiot[operat]
-            ):
+            while (not stack2.is_empty() and stack2.top() != "(" and kdimuiot[stack2.top()] >= kdimuiot[operat]):
                 stack1_bitui.push(stack2.pop())
 
             stack2.push(operat)
@@ -114,7 +102,7 @@ def postfix(bitui):
 
 
 
-
+#פונקציה המחשבת את הביטוי הסופי
 def hishuv(stack1_bitui):
     stack2 = Stack()
 
@@ -149,7 +137,7 @@ def hishuv(stack1_bitui):
 
     return stack2
 
-
+#משתמש
 if __name__ == "__main__":
     bitui = input("Enter an expression: ")
 

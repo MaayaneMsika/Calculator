@@ -1,4 +1,4 @@
-class Stack:
+class Stack:   #מחלקת המחסנית שלי
     def __init__(self):
         self.items = []
 

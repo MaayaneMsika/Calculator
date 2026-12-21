@@ -1,5 +1,6 @@
 from main import hishuv, postfix
 from helping_func import tokenize, normalize_minus, sum_of_num
+#עשיתי כמה טסטים - לא PYTEST
 tests = {
     # בדיקות בסיסיות
     "2+3": 5,
@@ -313,6 +314,7 @@ unary_tests = [
     "5!~",
     "~(3+2)!",
     "(3!)!",
+
 ]
 for expression in unary_tests:
     try:

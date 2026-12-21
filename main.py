@@ -149,3 +149,13 @@ def hishuv(stack1_bitui):
 
     return stack2
 
+
+if __name__ == "__main__":
+    bitui = input("Enter an expression: ")
+
+    try:
+        result = hishuv(postfix(bitui))
+        print("Result:", result.top())
+
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
+        print("Error:", e)

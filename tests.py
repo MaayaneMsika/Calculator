@@ -82,7 +82,7 @@ for expression, expected in tests.items():
     try:
         p = postfix(expression)
         result = hishuv(p)
-        actual = float(result.top())
+        actual = result.top()
 
         if actual == expected:
             print(f"PASS: {expression} = {actual}")
@@ -130,7 +130,7 @@ for expression, expected in edge_tests.items():
         result = hishuv(postfix(expression)).top()
 
         if expression == "0^0":
-            if float(result) == expected:
+            if result == expected:
                 print(f"PASS: {expression} = {result}")
                 passed += 1
             else:
@@ -471,7 +471,7 @@ invalid_hash_tests = [
     "12+#",
     "##",
     "(12#",
-    "12)#",
+    "12)#"
 ]
 
 passed = 0
@@ -490,4 +490,161 @@ for expression in invalid_hash_tests:
 
 print(f"\nPassed: {passed}/{len(invalid_hash_tests)}")
 
+
+special_tests = [
+    "0^0",
+    "0^1",
+    "1^0",
+    "0^-1",
+    "(-1)^0.5",
+    "(-2)^0.5",
+    "2/0",
+    "0/0",
+    "(-3)!",
+    "2.5!",
+    "(-1)^2",
+]
+
+passed = 0
+
+for expression in special_tests:
+    try:
+        result = hishuv(postfix(expression))
+        print(f"RESULT: {expression} = {result}")
+        passed += 1
+
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
+        print(f"ERROR: {expression} -> {e}")
+        passed += 1
+
+print(f"\nChecked: {passed}/{len(special_tests)}")
+
+
+large_tests = [
+    "2^10",
+    "2^100",
+    "2^1000",
+    "2^10000",
+    "2^100000",
+    "10^1000",
+    "999999^20",
+    "1000000000*1000000000",
+]
+
+for expression in large_tests:
+    try:
+        result = hishuv(postfix(expression))
+        print(f"SUCCESS: {expression}")
+        print(f"Result length: {len(str(result.top()))} characters")
+
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
+        print(f"ERROR: {expression} -> {e}")
+
+
+division_tests = {
+    "6/2": 3,
+    "5/2": 2.5,
+    "10/5": 2,
+    "1/4": 0.25,
+    "100000000000000000000/10": 10000000000000000000,
+}
+
+passed = 0
+
+for expression, expected in division_tests.items():
+    try:
+        result = hishuv(postfix(expression))
+        actual = result.top()
+
+        if actual == expected and type(actual) == type(expected):
+            print(f"PASS: {expression} = {actual} ({type(actual).__name__})")
+            passed += 1
+        else:
+            print(
+                f"FAIL: {expression} -> "
+                f"Expected: {expected} ({type(expected).__name__}), "
+                f"Got: {actual} ({type(actual).__name__})"
+            )
+
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
+        print(f"ERROR: {expression} -> {e}")
+
+print(f"\nPassed: {passed}/{len(division_tests)}")
+
+tests = {
+        # ביטויים מורכבים תקינים
+        "2+--(3+4)*2^2-6/3": 28,
+        "((2+3)*4)-(6/2)+5^2": 42,
+        "10+2*(3+4)-(8%3)^2": 20,
+        "2+(-2)^2*(3+1)": 18,
+
+        # שילוב אופרטורים
+        "3!": 6,
+        "3-~3": 6,
+        "2+-2": 0,
+        "2+--3": 5,
+        "2*-(3+4)": -14,
+        "2--(3+4)": 9,
+
+        # קדימות וסדר פעולות
+        "2^3^2": 64,
+        "-2^2": -4,
+        "(-2)^2": 4,
+        "3!+2": 8,
+        "3*2!": 6,
+    }
+
+passed = 0
+
+for expression, expected in tests.items():
+    try:
+        result = hishuv(postfix(expression)).top()
+
+        if result == expected:
+            print(f"PASS: {expression} = {result}")
+            passed += 1
+        else:
+            print(f"FAIL: {expression}")
+            print(f"Expected: {expected}, Got: {result}")
+
+    except Exception as e:
+        print(f"ERROR: {expression} -> {e}")
+
+print(f"\nPassed: {passed}/{len(tests)}")
+
+
+power_edge_tests = {
+    "0^-1": "Cannot raise 0 to a negative power",
+    "0^-2": "Cannot raise 0 to a negative power",
+    "0^0": 1,
+    "0^2": 0,
+    "2^-1": 0.5,
+    "2^-2": 0.25,
+}
+
+passed = 0
+
+for expression, expected in power_edge_tests.items():
+    try:
+        result = hishuv(postfix(expression)).top()
+
+        if isinstance(expected, str):
+            print(f"FAIL: {expression} -> Expected an error, got {result}")
+        elif result == expected:
+            print(f"PASS: {expression} = {result}")
+            passed += 1
+        else:
+            print(f"FAIL: {expression} -> Expected {expected}, got {result}")
+
+    except ValueError as e:
+        if isinstance(expected, str) and str(e) == expected:
+            print(f"PASS: {expression} -> {e}")
+            passed += 1
+        else:
+            print(f"FAIL: {expression} -> Unexpected error: {e}")
+
+    except Exception as e:
+        print(f"ERROR: {expression} -> {type(e).__name__}: {e}")
+
+print(f"\nPassed: {passed}/{len(power_edge_tests)}")
 

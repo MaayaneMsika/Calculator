@@ -4,15 +4,20 @@ from hagdarot import kdimuiot, binary, left_unari, right_unari
 
 def is_number(item):
     try:
-        num = float(item)
+        float(item)
         return str(item).count(".") <= 1 and str(item) != "."
     except (ValueError, TypeError):
         return False
 
+def convert_number(num):
+    if "." in str(num):
+        return float(num)
+    return int(num)
 
 def calculate_binary_operation(left, right, op):
-    left = float(left)
-    right = float(right)
+
+    left = convert_number(left)
+    right = convert_number(right)
 
     if op == "+":
         return left + right
@@ -23,11 +28,20 @@ def calculate_binary_operation(left, right, op):
     elif op == "/":
         if right == 0:
             raise ValueError("Cannot divide by 0")
+
+        if left % right == 0:
+            return left // right
+
         return left / right
     elif op == "^":
+        if left == 0 and right < 0:
+            raise ValueError("Cannot raise 0 to a negative power")
+
         result = pow(left, right)
-        if isinstance(result, complex): #אם התוצאה היא מספר מורכב
+
+        if isinstance(result, complex):
             raise ValueError("Result is not a real number")
+
         return result
     elif op == "%":
         return left % right
@@ -50,7 +64,7 @@ def calculate_unary_operation( num, op):
     elif op == "#":
         return sum_of_num(num)
 
-    num = float(num)
+    num = convert_number(num)
 
     if op == "~":
         return -num
@@ -65,18 +79,21 @@ def calculate_unary_operation( num, op):
         raise ValueError("Invalid unary operator")
 
 def factorial(num):
-    num = float(num)
+    num = convert_number(num)
 
-    if not num.is_integer() or num < 0:
+    if isinstance(num, float) and not num.is_integer():
+        raise ValueError("Factorial requires an integer")
+
+    if num < 0:
         raise ValueError("Factorial requires a non-negative integer")
 
-    num = int(num)
     result = 1
 
     for i in range(1, num + 1):
         result *= i
 
     return result
+
 
 def sum_of_num(num):
     num = str(num)
@@ -88,9 +105,9 @@ def sum_of_num(num):
             continue
         else:
             raise ValueError("Invalid expression")
-    return float(sum)
+    return sum
 
-print(sum_of_num("23"))
+
 
 
 
@@ -198,3 +215,4 @@ def normalize_minus(tokens):
                 expect_operand = True
 
     return new_tokens
+

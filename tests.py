@@ -1,5 +1,5 @@
 from main import hishuv, postfix
-from helping_func import tokenize, normalize_minus
+from helping_func import tokenize, normalize_minus, sum_of_num
 tests = {
     # בדיקות בסיסיות
     "2+3": 5,
@@ -435,3 +435,59 @@ expressions = [
 
 for expression in expressions:
     print(expression, "->", normalize_minus(tokenize(expression)))
+
+
+sum_tests = {
+    "123": 6,
+    "456": 15,
+    "1000": 1,
+    "9": 9,
+    "12.34": 10,
+    "0": 0,
+    "999.99": 45,
+}
+
+passed = 0
+
+for num, expected in sum_tests.items():
+    try:
+        actual = sum_of_num(num)
+
+        if actual == expected:
+            print(f"PASS: {num} -> {actual}")
+            passed += 1
+        else:
+            print(f"FAIL: {num} -> Expected: {expected}, Got: {actual}")
+
+    except ValueError as e:
+        print(f"ERROR: {num} -> {e}")
+
+print(f"\nPassed: {passed}/{len(sum_tests)}")
+
+
+invalid_hash_tests = [
+    "#123",
+    "12#3",
+    "12+#",
+    "##",
+    "(12#",
+    "12)#",
+]
+
+passed = 0
+
+for expression in invalid_hash_tests:
+    try:
+        result = hishuv(postfix(expression))
+        print(f"FAIL: {expression} -> {result}")
+
+    except ValueError as e:
+        print(f"PASS: {expression} -> {e}")
+        passed += 1
+
+    except Exception as e:
+        print(f"ERROR: {expression} -> {type(e).__name__}: {e}")
+
+print(f"\nPassed: {passed}/{len(invalid_hash_tests)}")
+
+

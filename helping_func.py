@@ -47,6 +47,8 @@ def average(left, right):
 def calculate_unary_operation( num, op):
     if op == "!":
         return factorial(num)
+    elif op == "#":
+        return sum_of_num(num)
 
     num = float(num)
 
@@ -75,6 +77,22 @@ def factorial(num):
         result *= i
 
     return result
+
+def sum_of_num(num):
+    num = str(num)
+    sum = 0
+    for sifra in num:
+        if sifra.isdigit():
+            sum += int(sifra)
+        elif sifra == ".":
+            continue
+        else:
+            raise ValueError("Invalid expression")
+    return float(sum)
+
+print(sum_of_num("23"))
+
+
 
 
 def tokenize(bitui):

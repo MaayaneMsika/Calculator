@@ -138,10 +138,7 @@ def hishuv(stack1_bitui):
                     stack1_bitui.push(result)
 
                 elif stack2.top() in left_unari or stack2.top() in right_unari:
-                    result = calculate_unary_operation(
-                        stack1_bitui.pop(),
-                        stack2.pop()
-                    )
+                    result = calculate_unary_operation(stack1_bitui.pop(), stack2.pop())
                     stack1_bitui.push(result)
 
                 else:

@@ -1,6 +1,9 @@
+
 from main import hishuv, postfix
 from helping_func import tokenize, normalize_minus, sum_of_num
-#עשיתי כמה טסטים - לא PYTEST
+
+# עשיתי כמה טסטים - לא PYTEST
+
 tests = {
     # בדיקות בסיסיות
     "2+3": 5,
@@ -77,6 +80,7 @@ invalid_tests = [
     "5~",
     "!5",
 ]
+
 passed = 0
 
 for expression, expected in tests.items():
@@ -92,11 +96,15 @@ for expression, expected in tests.items():
             print(f"FAIL: {expression}")
             print(f"Expected: {expected}, Got: {actual}")
 
-    except (ValueError, ZeroDivisionError, OverflowError, IndexError) as e:
+    except (
+        ValueError,
+        ZeroDivisionError,
+        OverflowError,
+        IndexError
+    ) as e:
         print(f"ERROR: {expression} -> {e}")
 
 print(f"\nPassed: {passed}/{len(tests)}")
-
 print("------------")
 
 passed = 0
@@ -111,10 +119,12 @@ for expression in invalid_tests:
         passed += 1
 
     except Exception as e:
-        print(f"ERROR: {expression} -> {type(e).__name__}: {e}")
+        print(
+            f"ERROR: {expression} -> "
+            f"{type(e).__name__}: {e}"
+        )
 
 print(f"\nPassed: {passed}/{len(invalid_tests)}")
-
 print("------------")
 
 edge_tests = {
@@ -135,19 +145,27 @@ for expression, expected in edge_tests.items():
                 print(f"PASS: {expression} = {result}")
                 passed += 1
             else:
-                print(f"FAIL: {expression} -> Expected {expected}, Got {result}")
+                print(
+                    f"FAIL: {expression} -> "
+                    f"Expected {expected}, Got {result}"
+                )
         else:
-            print(f"FAIL: {expression} -> Expected an exception, Got {result}")
+            print(
+                f"FAIL: {expression} -> "
+                f"Expected an exception, Got {result}"
+            )
 
     except ValueError as e:
         if expression == "0^0":
-            print(f"FAIL: {expression} -> Unexpected ValueError: {e}")
+            print(
+                f"FAIL: {expression} -> "
+                f"Unexpected ValueError: {e}"
+            )
         else:
             print(f"PASS: {expression} -> {e}")
             passed += 1
 
 print(f"\nPassed: {passed}/4")
-
 
 tokenize_tests = [
     ("12.5+3.5", ["12.5", "+", "3.5"]),
@@ -174,8 +192,8 @@ for expression, expected in tokenize_tests:
 
 print(f"\nPassed: {passed}/{len(tokenize_tests)}")
 
-
 print("------------")
+
 invalid_expressions = [
     "2.3.4",
     "2..5",
@@ -191,8 +209,6 @@ for expression in invalid_expressions:
         print(f"FAIL: {expression} -> {result}")
     except ValueError as e:
         print(f"PASS: {expression} -> {e}")
-
-
 
 structural_tests = [
     "2+",
@@ -220,8 +236,8 @@ for expression in structural_tests:
         passed += 1
 
 print(f"\nPassed: {passed}/{len(structural_tests)}")
-
 print("------------")
+
 empty_tests = [
     "",
     " ",
@@ -236,7 +252,6 @@ for expression in empty_tests:
         print(f"FAIL: {repr(expression)} -> {result}")
     except ValueError as e:
         print(f"PASS: {repr(expression)} -> {e}")
-
 
 parentheses_tests = [
     "()",
@@ -314,15 +329,14 @@ unary_tests = [
     "5!~",
     "~(3+2)!",
     "(3!)!",
-
 ]
+
 for expression in unary_tests:
     try:
         result = hishuv(postfix(expression))
         print(f"{expression} = {result}")
     except ValueError as e:
         print(f"{expression} -> Error: {e}")
-
 
 complex_tests = [
     "-3!",
@@ -340,24 +354,6 @@ for expression in complex_tests:
     except ValueError as e:
         print(f"{expression} -> Error: {e}")
 
-
-decimal_tests = [
-    "2.5+3.5",
-    ".5+1",
-    "5.+2",
-    "10.5/2",
-    "2.5*4",
-    "  2 + 3  ",
-    "2.5+--3.5"
-]
-
-for expression in decimal_tests:
-    try:
-        result = hishuv(postfix(expression))
-        print(f"{expression} = {result}")
-    except ValueError as e:
-        print(f"{expression} -> Error: {e}")
-print("-------")
 decimal_tests = [
     "2.5+3.5",
     ".5+1",
@@ -376,6 +372,26 @@ for expression in decimal_tests:
         print(f"{expression} -> Error: {e}")
 
 print("-------")
+
+decimal_tests = [
+    "2.5+3.5",
+    ".5+1",
+    "5.+2",
+    "10.5/2",
+    "2.5*4",
+    "  2 + 3  ",
+    "2.5+--3.5"
+]
+
+for expression in decimal_tests:
+    try:
+        result = hishuv(postfix(expression))
+        print(f"{expression} = {result}")
+    except ValueError as e:
+        print(f"{expression} -> Error: {e}")
+
+print("-------")
+
 invalid_input_tests = [
     "2..5",
     "2.3.4",
@@ -417,14 +433,16 @@ for expression, should_work in tests:
         if should_work:
             print(f"PASS: {expression} -> {result}")
         else:
-            print(f"FAIL: {expression} should be invalid, but got {result}")
+            print(
+                f"FAIL: {expression} should be invalid, "
+                f"but got {result}"
+            )
 
     except ValueError as e:
         if not should_work:
             print(f"PASS: {expression} -> {e}")
         else:
             print(f"FAIL: {expression} -> {e}")
-
 
 expressions = [
     "-3",
@@ -436,8 +454,11 @@ expressions = [
 ]
 
 for expression in expressions:
-    print(expression, "->", normalize_minus(tokenize(expression)))
-
+    print(
+        expression,
+        "->",
+        normalize_minus(tokenize(expression))
+    )
 
 sum_tests = {
     "123": 6,
@@ -459,13 +480,15 @@ for num, expected in sum_tests.items():
             print(f"PASS: {num} -> {actual}")
             passed += 1
         else:
-            print(f"FAIL: {num} -> Expected: {expected}, Got: {actual}")
+            print(
+                f"FAIL: {num} -> "
+                f"Expected: {expected}, Got: {actual}"
+            )
 
     except ValueError as e:
         print(f"ERROR: {num} -> {e}")
 
 print(f"\nPassed: {passed}/{len(sum_tests)}")
-
 
 invalid_hash_tests = [
     "#123",
@@ -488,10 +511,12 @@ for expression in invalid_hash_tests:
         passed += 1
 
     except Exception as e:
-        print(f"ERROR: {expression} -> {type(e).__name__}: {e}")
+        print(
+            f"ERROR: {expression} -> "
+            f"{type(e).__name__}: {e}"
+        )
 
 print(f"\nPassed: {passed}/{len(invalid_hash_tests)}")
-
 
 special_tests = [
     "0^0",
@@ -521,7 +546,6 @@ for expression in special_tests:
 
 print(f"\nChecked: {passed}/{len(special_tests)}")
 
-
 large_tests = [
     "2^10",
     "2^100",
@@ -537,11 +561,13 @@ for expression in large_tests:
     try:
         result = hishuv(postfix(expression))
         print(f"SUCCESS: {expression}")
-        print(f"Result length: {len(str(result.top()))} characters")
+        print(
+            f"Result length: "
+            f"{len(str(result.top()))} characters"
+        )
 
     except (ValueError, ZeroDivisionError, OverflowError) as e:
         print(f"ERROR: {expression} -> {e}")
-
 
 division_tests = {
     "6/2": 3,
@@ -558,13 +584,20 @@ for expression, expected in division_tests.items():
         result = hishuv(postfix(expression))
         actual = result.top()
 
-        if actual == expected and type(actual) == type(expected):
-            print(f"PASS: {expression} = {actual} ({type(actual).__name__})")
+        if (
+            actual == expected
+            and type(actual) is type(expected)
+        ):
+            print(
+                f"PASS: {expression} = {actual} "
+                f"({type(actual).__name__})"
+            )
             passed += 1
         else:
             print(
                 f"FAIL: {expression} -> "
-                f"Expected: {expected} ({type(expected).__name__}), "
+                f"Expected: {expected} "
+                f"({type(expected).__name__}), "
                 f"Got: {actual} ({type(actual).__name__})"
             )
 
@@ -574,27 +607,27 @@ for expression, expected in division_tests.items():
 print(f"\nPassed: {passed}/{len(division_tests)}")
 
 tests = {
-        # ביטויים מורכבים תקינים
-        "2+--(3+4)*2^2-6/3": 28,
-        "((2+3)*4)-(6/2)+5^2": 42,
-        "10+2*(3+4)-(8%3)^2": 20,
-        "2+(-2)^2*(3+1)": 18,
+    # ביטויים מורכבים תקינים
+    "2+--(3+4)*2^2-6/3": 28,
+    "((2+3)*4)-(6/2)+5^2": 42,
+    "10+2*(3+4)-(8%3)^2": 20,
+    "2+(-2)^2*(3+1)": 18,
 
-        # שילוב אופרטורים
-        "3!": 6,
-        "3-~3": 6,
-        "2+-2": 0,
-        "2+--3": 5,
-        "2*-(3+4)": -14,
-        "2--(3+4)": 9,
+    # שילוב אופרטורים
+    "3!": 6,
+    "3-~3": 6,
+    "2+-2": 0,
+    "2+--3": 5,
+    "2*-(3+4)": -14,
+    "2--(3+4)": 9,
 
-        # קדימות וסדר פעולות
-        "2^3^2": 64,
-        "-2^2": -4,
-        "(-2)^2": 4,
-        "3!+2": 8,
-        "3*2!": 6,
-    }
+    # קדימות וסדר פעולות
+    "2^3^2": 64,
+    "-2^2": -4,
+    "(-2)^2": 4,
+    "3!+2": 8,
+    "3*2!": 6,
+}
 
 passed = 0
 
@@ -614,7 +647,6 @@ for expression, expected in tests.items():
 
 print(f"\nPassed: {passed}/{len(tests)}")
 
-
 power_edge_tests = {
     "0^-1": "Cannot raise 0 to a negative power",
     "0^-2": "Cannot raise 0 to a negative power",
@@ -631,22 +663,33 @@ for expression, expected in power_edge_tests.items():
         result = hishuv(postfix(expression)).top()
 
         if isinstance(expected, str):
-            print(f"FAIL: {expression} -> Expected an error, got {result}")
+            print(
+                f"FAIL: {expression} -> "
+                f"Expected an error, got {result}"
+            )
         elif result == expected:
             print(f"PASS: {expression} = {result}")
             passed += 1
         else:
-            print(f"FAIL: {expression} -> Expected {expected}, got {result}")
+            print(
+                f"FAIL: {expression} -> "
+                f"Expected {expected}, got {result}"
+            )
 
     except ValueError as e:
         if isinstance(expected, str) and str(e) == expected:
             print(f"PASS: {expression} -> {e}")
             passed += 1
         else:
-            print(f"FAIL: {expression} -> Unexpected error: {e}")
+            print(
+                f"FAIL: {expression} -> "
+                f"Unexpected error: {e}"
+            )
 
     except Exception as e:
-        print(f"ERROR: {expression} -> {type(e).__name__}: {e}")
+        print(
+            f"ERROR: {expression} -> "
+            f"{type(e).__name__}: {e}"
+        )
 
 print(f"\nPassed: {passed}/{len(power_edge_tests)}")
-

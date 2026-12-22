@@ -1,9 +1,8 @@
-
-from stack import Stack
 from hagdarot import kdimuiot, binary, left_unari, right_unari
-#פונקציות עזר
+#  פונקציות עזר
+#     פונקציה הבודקת אם זה מספר
 
-#פונקציה הבודקת אם זה מספר
+
 def is_number(item):
     try:
         float(item)
@@ -11,13 +10,17 @@ def is_number(item):
     except (ValueError, TypeError):
         return False
 
-#פונקציה שמחזירה אם זה מספר שלם או עשרוני
+#    פונקציה שמחזירה אם זה מספר שלם או עשרוני
+
+
 def convert_number(num):
     if "." in str(num):
         return float(num)
     return int(num)
 
-#פונקציה המחשבת ביטוי בינארי
+#  פונקציה המחשבת ביטוי בינארי
+
+
 def calculate_binary_operation(left, right, op):
 
     left = convert_number(left)
@@ -50,19 +53,23 @@ def calculate_binary_operation(left, right, op):
     elif op == "%":
         return left % right
     elif op == "$":
-        return left if left>right else right
+        return left if left > right else right
     elif op == "&":
-        return left if left<right else right
+        return left if left < right else right
     elif op == "@":
         return average(left, right)
     else:
         raise ValueError("Invalid binary operator")
-#פונקציה המחשבת ממוצע
+#  פונקציה המחשבת ממוצע
+
+
 def average(left, right):
     return (left + right)/2
 
-#פונקציה המחשבת ביטויים אונריים
-def calculate_unary_operation( num, op):
+#  פונקציה המחשבת ביטויים אונריים
+
+
+def calculate_unary_operation(num, op):
     if op == "!":
         return factorial(num)
     elif op == "#":
@@ -82,7 +89,9 @@ def calculate_unary_operation( num, op):
     else:
         raise ValueError("Invalid unary operator")
 
-#פונרציה המחשבת עצרת
+# פונקציה המחשבת עצרת
+
+
 def factorial(num):
     num = convert_number(num)
 
@@ -99,7 +108,9 @@ def factorial(num):
 
     return result
 
-#פונקציה המחשבת את סכום הספרות במספר - אופרטור #
+#     פונקציה המחשבת את סכום הספרות במספר - אופרטור #
+
+
 def sum_of_num(num):
     num = str(num)
     sum = 0
@@ -112,7 +123,9 @@ def sum_of_num(num):
             raise ValueError("Invalid expression")
     return sum
 
-#פונקציה שמקבלת ביטוי ומחזירה לי רשימה של הביטוי המופרד כל אופרנד ואופרטור
+#  פונקציה שמקבלת ביטוי ומחזירה לי רשימה של הביטוי המופרד כל אופרנד ואופרטור
+
+
 def tokenize(bitui):
     tokens = []
     num = ""
@@ -137,12 +150,15 @@ def tokenize(bitui):
     return tokens
 
 # פונציה מחזריה לי אם זה אונרי ימני או שמאלי
+
+
 def is_unary_operator(item):
     return item in left_unari or item in right_unari
 
-#פונקציה המטפלת לי בביטויים האונרים- בסדר שלהם בביטוי הסופי ואם הביטוי תקין
-def handle_unary_operator(item, stack2, expect_operand, stack1_bitui):
+#  פונקציה המטפלת לי בביטויים האונרים- בסדר שלהם בביטוי הסופי ואם הביטוי תקין
 
+
+def handle_unary_operator(item, stack2, expect_operand, stack1_bitui):
 
     if item == "~" and not stack2.is_empty() and stack2.top() == "~":
         raise ValueError("Invalid expression")
@@ -154,18 +170,25 @@ def handle_unary_operator(item, stack2, expect_operand, stack1_bitui):
         stack2.push(item)
         return True
 
-
     elif item in right_unari:
 
         if expect_operand:
             raise ValueError("Invalid expression")
 
-        while (not stack2.is_empty() and stack2.top() in left_unari+right_unari and kdimuiot[stack2.top()] >= kdimuiot[item]):
+        while (not stack2.is_empty()
+               and stack2.top()
+               in left_unari+right_unari
+               and kdimuiot[stack2.top()] >= kdimuiot[item]):
             stack1_bitui.push(stack2.pop())
         stack2.push(item)
         return False
 
-#פונציה המטפלת לי במינוסים לפני החישוב, היא מקבלת את הרשימה של הביטוי המופרד ומשנה את כל מינוס לפי סוג המינוס שהוא, ובודקת ביטוי לא תקין
+#    פונציה המטפלת לי במינוסים לפני החישוב,
+#    היא מקבלת את הרשימה של הביטוי המופרד
+#    ומשנה את כל מינוס לפי סוג המינוס שהוא,
+#    ובודקת ביטוי לא תקין
+
+
 def normalize_minus(tokens):
     new_tokens = []
     expect_operand = True
@@ -180,12 +203,17 @@ def normalize_minus(tokens):
                 expect_operand = True
 
             else:
-                previous_token = new_tokens[-1] if new_tokens else None
+                previous_token = new_tokens[-1] \
+                    if new_tokens else None
 
-                if previous_token is None or previous_token == "(" or previous_token == "-u":
+                if (previous_token is None
+                        or previous_token == "("
+                        or previous_token == "-u"):
                     new_tokens.append("-u")
 
-                elif previous_token in binary or previous_token == "-s" or previous_token == "~":
+                elif (previous_token in binary
+                      or previous_token == "-s"
+                      or previous_token == "~"):
                     new_tokens.append("-s")
 
                 else:
@@ -217,4 +245,3 @@ def normalize_minus(tokens):
                 expect_operand = True
 
     return new_tokens
-
